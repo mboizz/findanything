@@ -54,6 +54,8 @@ iframe{width:100%;height:70vh;height:70dvh;border:1px solid var(--line);border-r
 .t{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px}.t span{flex:1;min-width:0;overflow-wrap:anywhere}.t[aria-current=true]{font-weight:600;background:var(--panel)}
 .b{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin:4px 4px 0 0;font-size:13px;background:var(--panel)}
 .tl{max-height:50vh;overflow:auto;margin:8px 0 16px;border-bottom:1px solid var(--line)}
+.f{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.f span:first-child{overflow-wrap:anywhere;min-width:0}.f>span:last-child{flex:none;max-width:45%;font-size:14px;color:var(--muted);text-align:right}
 a{color:var(--green)}[hidden]{display:none!important}
 </style></head><body>
 <header><div class="wrap"><h1>FindAnything</h1>
@@ -91,7 +93,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const JN={texts:'Teks',audio:'Audio',etree:'Konser',movies:'Video',software:'Software',image:'Gambar',collection:'Koleksi',data:'Data',web:'Web'};
 const FM=[['PDF',/pdf$/i],['EPUB',/epub/i],['MP3',/mp3/i],['FLAC',/flac/i],['OGG',/ogg vorbis/i],['MP4',/h\.?264|mpeg4|mp4/i],['ISO',/iso image/i],['ZIP',/^zip$/i]];
 const fmt=a=>FM.filter(([,x])=>arr(a).some(f=>x.test(f))).map(x=>x[0]);
-const slim=d=>({f:fmt(d.format),z:+d.item_size||0,id:String(d.identifier),t:plain(d.title)||String(d.identifier),c:arr(d.creator).join(', '),y:d.year?String(arr(d.year)[0]):'',m:String(arr(d.mediatype)[0]||''),n:+d.downloads||0,s:arr(d.subject).join(', ').slice(0,400),l:arr(d.language).join(', '),d:plain(d.description).slice(0,500)});
+const slim=d=>({f:fmt(d.format),z:+d.item_size||0,id:String(d.identifier),t:plain(d.title)||String(d.identifier),c:arr(d.creator).join(', '),y:d.year?String(arr(d.year)[0]):'',m:String(arr(d.mediatype)[0]||''),n:+d.downloads||0,s:arr(d.subject).join(', ').slice(0,400),l:arr(d.language).join(', '),d:plain(d.description).replace(/^(.{500}).+$/s,'$1…')});
 
 /* ---------- API ---------- */
 let csp=false;document.addEventListener('securitypolicyviolation',e=>{if(/^(connect|script)-src/.test(e.effectiveDirective||e.violatedDirective))csp=true});
