@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#18412D">
+<meta name="description" content="Pencari dan pengindeks koleksi archive.org yang bisa dipakai offline">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>FindAnything</title>
+<style>
+/*FONTS*/
+:root{--bg:#EDE2C8;--panel:#F7F0DF;--line:#CDBF9D;--text:#1B2A21;--muted:#55604F;--green:#18412D;--on:#F7F0DF;--red:#EE4129}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;padding-bottom:40px}
+.wrap{max-width:860px;margin:auto;padding:0 16px}
+header{background:var(--green);color:var(--on);padding:18px 0 0}
+h1{font-size:22px;margin:0 0 12px}
+nav{display:flex;gap:4px}
+nav button{background:none;color:var(--on);border:0;border-bottom:4px solid transparent;border-radius:0;padding:10px 14px}
+nav button[aria-selected=true]{border-color:var(--red);font-weight:600}
+button,input,select{font:inherit;min-height:44px;border-radius:8px}
+button{border:1px solid var(--green);background:transparent;color:var(--green);padding:8px 14px;cursor:pointer}
+button.p{background:var(--green);color:var(--on);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 12px;width:100%;min-width:0}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--green);flex:none}
+.row{display:flex;gap:8px;margin:12px 0}.row>input{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+label{font-size:14px;color:var(--muted);display:block}
+label.c{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--text);font-size:15px}
+.st{margin:14px 0;color:var(--muted);font-size:15px}.st.e{color:var(--text);border-left:4px solid var(--red);padding-left:10px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.it{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.it img{width:68px;height:90px;object-fit:cover;border-radius:6px;background:var(--line);flex:none}
+.it>div{min-width:0;flex:1}
+.it h3{font-size:16px;line-height:1.35;margin:0 0 4px;overflow-wrap:anywhere}
+.m{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.d{font-size:14px;margin:6px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.a{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.n{font-family:"IBM Plex Mono",monospace}
+mark{background:#F3C9A9;color:inherit}
+progress{width:100%;height:12px;accent-color:var(--green)}
+dialog{border:0;padding:0;width:min(720px,100%);max-width:100%;max-height:92dvh;background:var(--bg);color:var(--text);border-radius:14px 14px 0 0;margin:auto auto 0}
+@media(min-width:700px){dialog{margin:auto;border-radius:14px}}
+dialog::backdrop{background:#0F1F18b0}
+.dh{position:sticky;top:0;background:var(--green);color:var(--on);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dh button{color:var(--on);border-color:var(--on)}.db{padding:16px}
+.f{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--green)}
+.f span:first-child{overflow-wrap:anywhere;min-width:0}.f span:last-child{flex:none;font-size:14px;color:var(--muted)}
+a{color:var(--green)}[hidden]{display:none!important}
+</style></head><body>
+<header><div class="wrap"><h1>FindAnything</h1>
+<nav role="tablist"><button role="tab" id="tA" aria-selected="true" aria-controls="pA">Cari online</button><button role="tab" id="tB" aria-selected="false" aria-controls="pB">Indeks saya <span class="n" id="cnt">0</span></button></nav></div></header>
+<main class="wrap">
+<section id="pA" role="tabpanel" aria-labelledby="tA">
+<form id="fm"><div class="row"><input id="q" type="search" aria-label="Kata kunci" placeholder="Judul, penulis, atau topik" autocomplete="off"><button class="p">Cari</button></div>
+<div class="grid">
+<label>Jenis<select id="mt"><option value="">Semua</option><option value="texts">Buku &amp; teks</option><option value="audio">Audio</option><option value="etree">Konser</option><option value="movies">Video</option><option value="software">Software</option><option value="image">Gambar</option></select></label>
+<label>Bahasa<select id="lg"><option value="">Semua</option><option value="ind OR Indonesian">Indonesia</option><option value="ara OR Arabic">Arab</option><option value="eng OR English">Inggris</option><option value="jav OR Javanese">Jawa</option><option value="may OR msa OR Malay">Melayu</option></select></label>
+<label>Dari tahun<input id="y1" type="number" inputmode="numeric" min="1000" max="2100"></label>
+<label>Sampai tahun<input id="y2" type="number" inputmode="numeric" min="1000" max="2100"></label>
+<label>Urutkan<select id="so"><option value="">Relevansi</option><option value="downloads desc">Terpopuler</option><option value="addeddate desc">Terbaru ditambahkan</option><option value="date asc">Tahun tertua</option></select></label></div>
+<label class="c"><input type="checkbox" id="fr" checked>Sembunyikan koleksi pinjaman atau terbatas</label></form>
+<div class="box" id="ib" hidden><div class="a" style="margin:0;align-items:end"><label style="flex:1">Simpan hasil pencarian ini ke indeks<select id="mx"><option value="100">100 teratas</option><option value="500">500 teratas</option><option value="1000">1.000 teratas</option><option value="5000">5.000 teratas</option></select></label><button class="p" id="go">Indeks</button></div>
+<div id="pg" hidden><p class="st" id="pt" role="status"></p><progress id="pb" max="1" value="0" aria-label="Kemajuan pengindeksan"></progress></div></div>
+<p class="st" id="sA" role="status">Ketik kata kunci untuk mencari di archive.org.</p><div id="rA"></div><button id="more" hidden>Muat lagi</button>
+</section>
+<section id="pB" role="tabpanel" aria-labelledby="tB" hidden>
+<div class="row"><input id="lq" type="search" aria-label="Cari di indeks" placeholder="Cari di indeks, bisa tanpa internet" autocomplete="off"></div>
+<p class="st" id="sB" role="status"></p><div id="rB"></div><button id="moreB" hidden>Muat lagi</button>
+<div class="box"><div class="a" style="margin:0"><button id="ex">Ekspor cadangan</button><button id="im">Impor</button><button id="cl">Kosongkan indeks</button></div><input type="file" id="fi" accept=".json,application/json" hidden><p class="m" id="sm" style="margin:10px 0 0"></p></div>
+</section></main>
+<dialog id="dl" aria-labelledby="dt"><div class="dh"><strong id="dt">Detail</strong><button id="dx">Tutup</button></div><div class="db" id="dc"></div></dialog>
+<script>
+'use strict';
+const $=i=>document.getElementById(i),API='https://archive.org/';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>v==null?[]:Array.isArray(v)?v:[v],nf=n=>Number(n||0).toLocaleString('id-ID');
+const plain=s=>new DOMParser().parseFromString(arr(s).join(' '),'text/html').body.textContent.replace(/\s+/g,' ').trim();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const JN={texts:'Teks',audio:'Audio',etree:'Konser',movies:'Video',software:'Software',image:'Gambar',collection:'Koleksi',data:'Data',web:'Web'};
+const slim=d=>({id:String(d.identifier),t:plain(d.title)||String(d.identifier),c:arr(d.creator).join(', '),y:d.year?String(arr(d.year)[0]):'',m:String(arr(d.mediatype)[0]||''),n:+d.downloads||0,s:arr(d.subject).join(', ').slice(0,400),l:arr(d.language).join(', '),d:plain(d.description).slice(0,500)});
+
+/* ---------- API ---------- */
+let csp=false;document.addEventListener('securitypolicyviolation',e=>{if(/^(connect|script)-src/.test(e.effectiveDirective||e.violatedDirective))csp=true});
+let jn=0;
+/* Jalur cadangan: archive.org mendukung parameter callback, jadi tidak bergantung pada fetch/CORS */
+const jsonp=(url,sig)=>new Promise((ok,no)=>{const n='_arsip'+(++jn),s=document.createElement('script');
+  const end=(f,v)=>{clearTimeout(to);s.remove();sig?.removeEventListener('abort',ab);window[n]=()=>{};f(v)},ab=()=>end(no,Error('batal')),to=setTimeout(()=>end(no,Error('waktu habis')),20000);
+  window[n]=j=>end(ok,j);s.onerror=()=>end(no,Error('skrip gagal dimuat'));sig?.addEventListener('abort',ab);
+  s.src=url+(url.includes('?')?'&':'?')+'callback='+n;document.head.append(s)});
+async function getJSON(url,sig){
+  let why='';for(let k=0;;k++){
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),30000),stop=()=>ac.abort();
+    sig?.addEventListener('abort',stop);
+    try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw Object.assign(Error('HTTP '+r.status),{http:r.status});return await r.json()}
+    catch(e){if(sig?.aborted)throw e;
+      if(!navigator.onLine)throw Error('Tidak ada koneksi internet. Tab Indeks saya tetap bisa dipakai.');
+      why=e.http?'HTTP '+e.http:e.name==='AbortError'?'waktu habis':e.message;
+      if(!e.http&&!csp){clearTimeout(to);try{return await jsonp(url,sig)}catch(x){if(sig?.aborted)throw x;why+=', '+x.message}}
+      await wait(50);
+      if(csp)throw Object.assign(Error('Halaman ini dibuka di pratinjau yang memblokir koneksi internet. Unduh filenya, lalu buka dengan Chrome.'),{csp:1});
+      if(k>=1)throw Object.assign(Error(`Tidak bisa tersambung ke archive.org (${why}).`),{net:1});await wait(1500)}
+    finally{clearTimeout(to);sig?.removeEventListener('abort',stop)}
+  }}
+function cleanQ(s){
+  s=s.trim();
+  if(/\b(title|creator|subject|description|collection|identifier|date|year|language|mediatype):/.test(s))return s;
+  s=s.replace(/[\\\/!(){}\[\]^~?:+*]|&&|\|\|/g,' ').replace(/(^|\s)-+/g,'$1');
+  if((s.match(/"/g)||[]).length%2)s=s.replace(/"/g,' ');
+  return s.replace(/\b(AND|OR|NOT)\b/g,x=>x.toLowerCase()).replace(/\s+/g,' ').trim()}
+function buildQ(){
+  const q=cleanQ($('q').value);if(!q)return'';
+  const p=['('+q+')'];
+  if($('mt').value)p.push('mediatype:'+$('mt').value);else p.push('NOT mediatype:collection');
+  if($('lg').value)p.push('language:('+$('lg').value+')');
+  const a=$('y1').value,b=$('y2').value;if(a||b)p.push(`year:[${a||1000} TO ${b||2100}]`);
+  if($('fr').checked)p.push('NOT access-restricted-item:true');
+  return p.join(' AND ')}
+async function search(q,so,page,rows,sig){
+  const u=new URLSearchParams({q,rows,page,output:'json'});
+  for(const f of['identifier','title','creator','year','mediatype','downloads','subject','language','description'])u.append('fl[]',f);
+  if(so)u.append('sort[]',so);
+  const j=await getJSON(API+'advancedsearch.php?'+u,sig);
+  if(!j.response)throw Error('Kata kunci tidak dipahami archive.org. Coba sederhanakan.');
+  return{total:j.response.numFound,docs:j.response.docs.map(slim)}}
+
+/* ---------- Penyimpanan ---------- */
+let db=null;const docs=new Map();
+const openDB=()=>new Promise((ok,no)=>{const r=indexedDB.open('pencari-arsip',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const tx=(mode,fn)=>!db?Promise.resolve():new Promise((ok,no)=>{const t=db.transaction('d',mode),q=fn(t.objectStore('d'));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error||Error('Penyimpanan penuh'))});
+async function save(list){await tx('readwrite',s=>{list.forEach(d=>s.put(d))});list.forEach(d=>docs.set(d.id,d));changed()}
+async function del(id){await tx('readwrite',s=>{s.delete(id)});docs.delete(id);changed()}
+function changed(){idx=null;$('cnt').textContent=nf(docs.size)}
+
+/* ---------- Indeks terbalik + BM25 ---------- */
+let idx=null;
+const tok=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{L}\p{N}]+/gu)||[];
+function build(){
+  const P=new Map(),L=new Map();let sum=0;
+  for(const d of docs.values()){const w=new Map();let n=0;
+    for(const[k,b]of[['t',4],['c',3],['s',2],['d',1],['y',1]])for(const x of tok(d[k])){w.set(x,(w.get(x)||0)+b);n++}
+    L.set(d.id,n);sum+=n;
+    for(const[x,f]of w){let m=P.get(x);if(!m)P.set(x,m=new Map());m.set(d.id,f)}}
+  idx={P,L,avg:sum/(docs.size||1)||1,V:[...P.keys()].sort()}}
+function local(q){
+  const ws=[...new Set(tok(q))];
+  if(!ws.length)return[...docs.values()].sort((a,b)=>b.n-a.n);
+  if(!idx)build();
+  const{P,L,avg,V}=idx,N=docs.size;let tot=null;
+  for(const w of ws){const sc=new Map();
+    let lo=0,hi=V.length;while(lo<hi){const m=lo+hi>>1;V[m]<w?lo=m+1:hi=m}
+    for(;lo<V.length&&V[lo].startsWith(w);lo++){const p=P.get(V[lo]),idf=Math.log(1+(N-p.size+.5)/(p.size+.5)),e=V[lo]===w?1:.5;
+      for(const[id,f]of p){const s=e*idf*f*2.2/(f+1.2*(.25+.75*L.get(id)/avg));if(s>(sc.get(id)||0))sc.set(id,s)}}
+    if(!tot)tot=sc;else for(const id of[...tot.keys()])sc.has(id)?tot.set(id,tot.get(id)+sc.get(id)):tot.delete(id)}
+  return[...tot].sort((a,b)=>b[1]-a[1]).map(x=>docs.get(x[0]))}
+
+/* ---------- Tampilan ---------- */
+const seen=new Map();
+function hl(s,ws){let h=esc(s);if(!ws?.length)return h;
+  return String(s).split(/([\p{L}\p{N}]+)/u).map(x=>ws.some(w=>tok(x)[0]?.startsWith(w))?'<mark>'+esc(x)+'</mark>':esc(x)).join('')}
+function card(d,ws){seen.set(d.id,d);const has=docs.has(d.id);
+  return`<article class="it"><img loading="lazy" alt="" src="${API}services/img/${encodeURIComponent(d.id)}"><div><h3>${hl(d.t,ws)}</h3><div class="m">${[esc(d.c),esc(d.y),JN[d.m]||esc(d.m),`<span class="n">${nf(d.n)}</span> unduhan`].filter(Boolean).join(' · ')}</div>${d.d?`<div class="d">${hl(d.d,ws)}</div>`:''}<div class="a"><button data-o="${esc(d.id)}">Lihat file</button><button data-s="${esc(d.id)}">${has?'Hapus dari indeks':'Simpan'}</button></div></div></article>`}
+const stat=(el,t,e)=>{$(el).textContent=t;$(el).className='st'+(e?' e':'')};
+let cur=null,seq=0,job=null;
+async function run(reset){
+  if(reset){const q=buildQ();if(!q){stat('sA','Isi kata kunci dulu.',1);return}
+    cur={q,so:$('so').value,page:0,total:0,shown:new Set()};$('rA').innerHTML='';if(!job)$('ib').hidden=true}
+  const my=++seq,c=cur;$('more').disabled=true;if(reset)$('more').hidden=true;stat('sA','Mencari…');
+  try{const r=await search(c.q,c.so,c.page+1,30);if(my!==seq)return;
+    c.page++;c.total=r.total;const nw=r.docs.filter(d=>!c.shown.has(d.id));nw.forEach(d=>c.shown.add(d.id));
+    $('rA').insertAdjacentHTML('beforeend',nw.map(d=>card(d)).join(''));
+    stat('sA',r.total?`${nf(r.total)} hasil ditemukan`:'Tidak ada hasil. Coba kata lain atau kurangi filter.');
+    $('ib').hidden=!r.total&&!job;$('more').hidden=!r.docs.length||c.page*30>=Math.min(r.total,9990)}
+  catch(e){if(my===seq){stat('sA',e.message,1);if(e.net)$('sA').insertAdjacentHTML('beforeend',` <a href="${API}" target="_blank" rel="noopener">Uji buka archive.org</a>. Kalau situsnya juga tidak terbuka, jaringan Anda yang memblokirnya. Kalau terbuka, buka file ini langsung di Chrome.`);$('more').hidden=!c.page}}
+  finally{if(my===seq)$('more').disabled=false}}
+async function crawl(){
+  if(job){job.abort();return}
+  if(!cur)return;const c=cur,ac=job=new AbortController(),max=Math.min(+$('mx').value,c.total);let n=0,add=0;
+  $('go').textContent='Berhenti';$('pg').hidden=false;$('pb').value=0;$('pt').textContent='Mulai mengindeks…';
+  try{for(let p=1;n<max;p++){
+      const r=await search(c.q,c.so,p,100,ac.signal);if(!r.docs.length)break;
+      const part=r.docs.slice(0,max-n);add+=part.filter(d=>!docs.has(d.id)).length;await save(part);n+=part.length;
+      $('pb').value=n/max;$('pt').textContent=`${nf(n)} dari ${nf(max)} item`;
+      if(n<max)await wait(700);if(ac.signal.aborted)throw Error()}
+    $('pt').textContent=`Selesai. ${nf(add)} item baru masuk indeks.`}
+  catch(e){$('pt').textContent=(ac.signal.aborted?'Dihentikan.':e.message)+` ${nf(add)} item baru sudah tersimpan.`}
+  finally{job=null;$('go').textContent='Indeks'}}
+let lim=30;
+function showB(keep){if(!keep)lim=30;const q=$('lq').value,t=performance.now(),r=local(q),ms=performance.now()-t;
+  $('rB').innerHTML=r.slice(0,lim).map(d=>card(d,tok(q))).join('');$('moreB').hidden=r.length<=lim;
+  stat('sB',!docs.size?'Indeks masih kosong. Cari sesuatu di tab Cari online, lalu ketuk Indeks.':q.trim()?`${nf(r.length)} hasil dalam ${nf(Math.round(ms))} ms`:`${nf(docs.size)} item tersimpan`)}
+function tab(b){$('tA').setAttribute('aria-selected',!b);$('tB').setAttribute('aria-selected',b);$('pA').hidden=b;$('pB').hidden=!b;if(b)showB()}
+const size=b=>{b=+b;if(!b)return'';const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b/=1024;i++}return b.toLocaleString('id-ID',{maximumFractionDigits:1})+' '+u[i]};
+let dseq=0;
+async function detail(id){
+  const d=seen.get(id)||docs.get(id),my=++dseq,page=API+'details/'+encodeURIComponent(id);
+  const top=`<h2 style="font-size:19px;margin:0 0 6px;overflow-wrap:anywhere">${esc(d.t)}</h2><p class="m">${esc([d.c,d.y,d.l].filter(Boolean).join(' · '))}</p><p style="overflow-wrap:anywhere">${esc(d.d)}</p><p><a href="${page}" target="_blank" rel="noopener">Buka di archive.org</a></p>`;
+  $('dc').innerHTML=top+'<p class="st">Memuat daftar file…</p>';$('dl').showModal();
+  try{const j=await getJSON(API+'metadata/'+encodeURIComponent(id));if(my!==dseq)return;
+    if(!j.metadata)throw Error('Item ini sudah tidak tersedia di archive.org.');
+    const fs=(j.files||[]).filter(f=>f.private!=='true'&&!/^(Metadata|Item Tile|Archive BitTorrent|.*Thumb.*|chOCR|hOCR|Djvu XML|OCR .*|Page Numbers JSON|Scandata|.*JP2 ZIP)$/i.test(f.format||'')&&!/_(meta|files|reviews)\.xml$|\.sqlite$/.test(f.name));
+    const rk=f=>/pdf/i.test(f.format)?0:/epub/i.test(f.format)?1:f.source==='original'?2:3;fs.sort((a,b)=>rk(a)-rk(b));
+    $('dc').innerHTML=top+`<h3 style="font-size:16px">${nf(fs.length)} file</h3>`+(j.metadata['access-restricted-item']==='true'?'<p class="st e">Item ini dibatasi, jadi sebagian file hanya bisa dipinjam di archive.org.</p>':'')+(fs.slice(0,200).map(f=>`<a class="f" target="_blank" rel="noopener" href="${API}download/${encodeURIComponent(id)}/${f.name.split('/').map(encodeURIComponent).join('/')}"><span>${esc(f.name)}</span><span>${esc(f.format)} <span class="n">${size(f.size)}</span></span></a>`).join('')||'<p>Tidak ada file yang bisa diunduh langsung.</p>')+(fs.length>200?'<p class="m">Hanya 200 file pertama yang ditampilkan.</p>':'')}
+  catch(e){if(my===dseq)$('dc').innerHTML=top+`<p class="st e">${esc(e.message)}</p>`}}
+$('fm').onsubmit=e=>{e.preventDefault();run(true)};
+for(const i of['mt','lg','so','fr'])$(i).onchange=()=>{if(cur)run(true)};
+$('more').onclick=()=>run(false);$('go').onclick=crawl;$('tA').onclick=()=>tab(false);$('tB').onclick=()=>tab(true);
+let tm;$('lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(showB,150)};
+$('moreB').onclick=()=>{lim+=30;showB(true)};$('dx').onclick=()=>$('dl').close();$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
+document.querySelector('main').addEventListener('click',async e=>{const b=e.target.closest('[data-o],[data-s]');if(!b)return;
+  if(b.dataset.o)return detail(b.dataset.o);const id=b.dataset.s;
+  try{if(docs.has(id))await del(id);else await save([seen.get(id)]);if(!$('pB').hidden)showB(true);else b.textContent=docs.has(id)?'Hapus dari indeks':'Simpan'}catch(x){b.textContent='Gagal menyimpan'}});
+$('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify([...docs.values()])],{type:'application/json'}));a.download='findanything-indeks.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('im').onclick=()=>$('fi').click();
+$('fi').onchange=async()=>{try{const j=JSON.parse(await $('fi').files[0].text());
+    const l=j.filter(d=>d&&typeof d.id==='string'&&typeof d.t==='string').map(d=>({id:d.id,t:d.t,c:String(d.c||''),y:String(d.y||''),m:String(d.m||''),n:+d.n||0,s:String(d.s||''),l:String(d.l||''),d:String(d.d||'')}));
+    await save(l);showB();$('sm').textContent=nf(l.length)+' item diimpor.'}catch(e){$('sm').textContent='File cadangan tidak bisa dibaca.'}$('fi').value=''};
+$('cl').onclick=async()=>{if(!docs.size||!confirm(`Hapus ${nf(docs.size)} item dari indeks? Tindakan ini tidak bisa dibatalkan.`))return;await tx('readwrite',s=>{s.clear()});docs.clear();changed();showB()};
+(async()=>{try{db=await openDB();for(const d of await tx('readonly',s=>s.getAll())||[])docs.set(d.id,d);navigator.storage?.persist?.()}
+  catch(e){db=null;$('sm').textContent='Browser ini tidak mengizinkan penyimpanan permanen. Ekspor cadangan sebelum menutup halaman.'}changed();if(!$('pB').hidden)showB()})();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
