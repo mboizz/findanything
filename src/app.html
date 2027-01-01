@@ -42,13 +42,18 @@ label.c{display:flex;gap:10px;align-items:center;min-height:44px;color:var(--tex
 .n{font-family:"IBM Plex Mono",monospace}
 mark{background:#F3C9A9;color:inherit}
 progress{width:100%;height:12px;accent-color:var(--green)}
-dialog{border:0;padding:0;width:min(720px,100%);max-width:100%;max-height:92dvh;background:var(--bg);color:var(--text);border-radius:14px 14px 0 0;margin:auto auto 0}
-@media(min-width:700px){dialog{margin:auto;border-radius:14px}}
-dialog::backdrop{background:#0F1F18b0}
-.dh{position:sticky;top:0;background:var(--green);color:var(--on);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.dh button{color:var(--on);border-color:var(--on)}.db{padding:16px}
-.f{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--green)}
-.f span:first-child{overflow-wrap:anywhere;min-width:0}.f span:last-child{flex:none;font-size:14px;color:var(--muted)}
+#bd{position:fixed;inset:0;background:#0F1F18b0;z-index:5}
+#dl{position:fixed;inset:auto 0 0;z-index:6;width:min(720px,100%);margin:0 auto;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:14px 14px 0 0}
+.dh{position:sticky;top:0;z-index:1;background:var(--green);color:var(--on);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dh button,#pl button{color:var(--on);border-color:var(--on)}.db{padding:16px}
+.playing #dl{bottom:var(--ph,120px);max-height:calc(92dvh - var(--ph,120px))}.playing{padding-bottom:calc(40px + var(--ph,120px))}
+#pl{position:fixed;inset:auto 0 0;z-index:7;background:var(--green);color:var(--on);padding:10px 16px;border-top:3px solid var(--red)}
+#pl .wrap{padding:0}#pl audio{width:100%;height:44px;display:block;margin-top:8px}
+.ph{display:flex;gap:8px;align-items:center}.ph span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.ph button{flex:none;min-width:44px;padding:8px 10px}
+iframe{width:100%;height:70vh;height:70dvh;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:block}
+.t{display:flex;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px}.t span{flex:1;min-width:0;overflow-wrap:anywhere}.t[aria-current=true]{font-weight:600;background:var(--panel)}
+.b{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin:4px 4px 0 0;font-size:13px;background:var(--panel)}
+.tl{max-height:50vh;overflow:auto;margin:8px 0 16px;border-bottom:1px solid var(--line)}
 a{color:var(--green)}[hidden]{display:none!important}
 </style></head><body>
 <header><div class="wrap"><h1>FindAnything</h1>
@@ -56,23 +61,26 @@ a{color:var(--green)}[hidden]{display:none!important}
 <main class="wrap">
 <section id="pA" role="tabpanel" aria-labelledby="tA">
 <form id="fm"><div class="row"><input id="q" type="search" aria-label="Kata kunci" placeholder="Judul, penulis, atau topik" autocomplete="off"><button class="p">Cari</button></div>
-<div class="grid">
+<div class="a"><button type="button" id="fb" aria-expanded="false" aria-controls="fp">Filter</button><button type="button" id="ibb" aria-expanded="false" aria-controls="ib" hidden>Simpan hasil ke indeks</button></div>
+<div class="box" id="fp" hidden><div class="grid">
 <label>Jenis<select id="mt"><option value="">Semua</option><option value="texts">Buku &amp; teks</option><option value="audio">Audio</option><option value="etree">Konser</option><option value="movies">Video</option><option value="software">Software</option><option value="image">Gambar</option></select></label>
 <label>Bahasa<select id="lg"><option value="">Semua</option><option value="ind OR Indonesian">Indonesia</option><option value="ara OR Arabic">Arab</option><option value="eng OR English">Inggris</option><option value="jav OR Javanese">Jawa</option><option value="may OR msa OR Malay">Melayu</option></select></label>
 <label>Dari tahun<input id="y1" type="number" inputmode="numeric" min="1000" max="2100"></label>
 <label>Sampai tahun<input id="y2" type="number" inputmode="numeric" min="1000" max="2100"></label>
 <label>Urutkan<select id="so"><option value="">Relevansi</option><option value="downloads desc">Terpopuler</option><option value="addeddate desc">Terbaru ditambahkan</option><option value="date asc">Tahun tertua</option></select></label></div>
-<label class="c"><input type="checkbox" id="fr" checked>Sembunyikan koleksi pinjaman atau terbatas</label></form>
-<div class="box" id="ib" hidden><div class="a" style="margin:0;align-items:end"><label style="flex:1">Simpan hasil pencarian ini ke indeks<select id="mx"><option value="100">100 teratas</option><option value="500">500 teratas</option><option value="1000">1.000 teratas</option><option value="5000">5.000 teratas</option></select></label><button class="p" id="go">Indeks</button></div>
+<label class="c"><input type="checkbox" id="fr" checked>Sembunyikan koleksi pinjaman atau terbatas</label></div></form>
+<div class="box" id="ib" hidden><div class="a" style="margin:0;align-items:end"><label style="flex:1">Jumlah item<select id="mx"><option value="100">100 teratas</option><option value="500">500 teratas</option><option value="1000">1.000 teratas</option><option value="5000">5.000 teratas</option></select></label><button class="p" id="go">Indeks</button></div>
 <div id="pg" hidden><p class="st" id="pt" role="status"></p><progress id="pb" max="1" value="0" aria-label="Kemajuan pengindeksan"></progress></div></div>
-<p class="st" id="sA" role="status">Ketik kata kunci untuk mencari di archive.org.</p><div id="rA"></div><button id="more" hidden>Muat lagi</button>
+<p class="st" id="sA" role="status">Ketik kata kunci untuk mencari di archive.org.</p><p class="m" id="wn" hidden>Filter bahasa dan tahun menyembunyikan item yang datanya kosong atau salah di archive.org. <button id="wb" style="margin-top:6px">Cari tanpa filter itu</button></p><div id="rA"></div><button id="more" hidden>Muat lagi</button>
 </section>
 <section id="pB" role="tabpanel" aria-labelledby="tB" hidden>
 <div class="row"><input id="lq" type="search" aria-label="Cari di indeks" placeholder="Cari di indeks, bisa tanpa internet" autocomplete="off"></div>
 <p class="st" id="sB" role="status"></p><div id="rB"></div><button id="moreB" hidden>Muat lagi</button>
 <div class="box"><div class="a" style="margin:0"><button id="ex">Ekspor cadangan</button><button id="im">Impor</button><button id="cl">Kosongkan indeks</button></div><input type="file" id="fi" accept=".json,application/json" hidden><p class="m" id="sm" style="margin:10px 0 0"></p></div>
 </section></main>
-<dialog id="dl" aria-labelledby="dt"><div class="dh"><strong id="dt">Detail</strong><button id="dx">Tutup</button></div><div class="db" id="dc"></div></dialog>
+<div id="bd" hidden></div>
+<div id="dl" role="dialog" aria-modal="true" aria-labelledby="dt" hidden><div class="dh"><strong id="dt">Detail</strong><button id="dx">Tutup</button></div><div class="db" id="dc"></div></div>
+<div id="pl" role="region" aria-label="Pemutar audio" hidden><div class="wrap"><div class="ph"><span id="pn"></span><button id="pp" aria-label="Rekaman sebelumnya">◀</button><button id="pf" aria-label="Rekaman berikutnya">▶</button><button id="px">Tutup</button></div><audio id="au" controls preload="metadata"></audio></div></div>
 <script>
 'use strict';
 const $=i=>document.getElementById(i),API='https://archive.org/';
@@ -81,7 +89,9 @@ const arr=v=>v==null?[]:Array.isArray(v)?v:[v],nf=n=>Number(n||0).toLocaleString
 const plain=s=>new DOMParser().parseFromString(arr(s).join(' '),'text/html').body.textContent.replace(/\s+/g,' ').trim();
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const JN={texts:'Teks',audio:'Audio',etree:'Konser',movies:'Video',software:'Software',image:'Gambar',collection:'Koleksi',data:'Data',web:'Web'};
-const slim=d=>({id:String(d.identifier),t:plain(d.title)||String(d.identifier),c:arr(d.creator).join(', '),y:d.year?String(arr(d.year)[0]):'',m:String(arr(d.mediatype)[0]||''),n:+d.downloads||0,s:arr(d.subject).join(', ').slice(0,400),l:arr(d.language).join(', '),d:plain(d.description).slice(0,500)});
+const FM=[['PDF',/pdf$/i],['EPUB',/epub/i],['MP3',/mp3/i],['FLAC',/flac/i],['OGG',/ogg vorbis/i],['MP4',/h\.?264|mpeg4|mp4/i],['ISO',/iso image/i],['ZIP',/^zip$/i]];
+const fmt=a=>FM.filter(([,x])=>arr(a).some(f=>x.test(f))).map(x=>x[0]);
+const slim=d=>({f:fmt(d.format),z:+d.item_size||0,id:String(d.identifier),t:plain(d.title)||String(d.identifier),c:arr(d.creator).join(', '),y:d.year?String(arr(d.year)[0]):'',m:String(arr(d.mediatype)[0]||''),n:+d.downloads||0,s:arr(d.subject).join(', ').slice(0,400),l:arr(d.language).join(', '),d:plain(d.description).slice(0,500)});
 
 /* ---------- API ---------- */
 let csp=false;document.addEventListener('securitypolicyviolation',e=>{if(/^(connect|script)-src/.test(e.effectiveDirective||e.violatedDirective))csp=true});
@@ -111,21 +121,37 @@ function cleanQ(s){
   s=s.replace(/[\\\/!(){}\[\]^~?:+*]|&&|\|\|/g,' ').replace(/(^|\s)-+/g,'$1');
   if((s.match(/"/g)||[]).length%2)s=s.replace(/"/g,' ');
   return s.replace(/\b(AND|OR|NOT)\b/g,x=>x.toLowerCase()).replace(/\s+/g,' ').trim()}
+/* Ejaan yang lazim untuk kata yang sama. Dipakai di pencarian online dan indeks. */
+const VR=['sholat shalat salat solat','sholawat shalawat salawat selawat','tasawuf tasawwuf tashawwuf tasauf','ramadhan ramadan romadhon ramadlan','hadits hadis hadist hadith','syarah syarh sharah sharh','fiqih fikih fiqh','dzikir zikir dhikr','ustadz ustaz ustad','syekh syaikh syeikh sheikh shaykh','kyai kiai','aqidah akidah','tauhid tawhid tawheed','wudhu wudu','athaillah atoillah athoillah ataillah','sufi shufi','alquran quran','thariqah tarekat tariqah thoriqoh','ghazali ghozali gazali','akhlak akhlaq'];
+const VM=new Map();for(const g of VR){const a=g.split(' ');a.forEach(w=>VM.set(w,a))}
+const expand=q=>/"|:/.test(q)?q:q.split(' ').map(w=>{const v=VM.get(w.toLowerCase().replace(/['’‘`]/g,''));return v?'('+v.join(' OR ')+')':w}).join(' AND ');
+/* Hasilnya daftar kueri berurutan: yang cocok di judul dulu, lalu sisanya (archive.org mengabaikan bobot ^n). */
 function buildQ(){
-  const q=cleanQ($('q').value);if(!q)return'';
-  const p=['('+q+')'];
+  const c=cleanQ($('q').value);if(!/[\p{L}\p{N}]/u.test(c))return null;const q=expand(c);
+  const p=[];
   if($('mt').value)p.push('mediatype:'+$('mt').value);else p.push('NOT mediatype:collection');
   if($('lg').value)p.push('language:('+$('lg').value+')');
   const a=$('y1').value,b=$('y2').value;if(a||b)p.push(`year:[${a||1000} TO ${b||2100}]`);
   if($('fr').checked)p.push('NOT access-restricted-item:true');
-  return p.join(' AND ')}
+  const rest=p.join(' AND ');
+  return(/\b[a-z]+:/.test(c)||$('so').value?[`(${q})`]:[`title:(${q})`,`(${q}) AND NOT title:(${q})`]).map(x=>x+' AND '+rest)}
 async function search(q,so,page,rows,sig){
   const u=new URLSearchParams({q,rows,page,output:'json'});
-  for(const f of['identifier','title','creator','year','mediatype','downloads','subject','language','description'])u.append('fl[]',f);
+  for(const f of['identifier','title','creator','year','mediatype','downloads','subject','language','description','format','item_size'])u.append('fl[]',f);
   if(so)u.append('sort[]',so);
   const j=await getJSON(API+'advancedsearch.php?'+u,sig);
   if(!j.response)throw Error('Kata kunci tidak dipahami archive.org. Coba sederhanakan.');
   return{total:j.response.numFound,docs:j.response.docs.map(slim)}}
+
+function cursor(qs,so,rows){
+  const st=qs.map(q=>({q,p:0,n:0,tot:null,buf:[]})),seen=new Set();
+  const pull=async(s,sig)=>{const r=await search(s.q,so,s.p+1,rows,sig);s.p++;s.n+=r.docs.length;s.tot=r.docs.length?Math.min(r.total,9900):s.n;s.real=r.total;s.buf.push(...r.docs)};
+  return{get total(){return st.reduce((a,s)=>a+(s.real||0),0)},get done(){return st.every(s=>s.tot!==null&&s.n>=s.tot&&!s.buf.length)},
+    async next(sig){
+      await Promise.all(st.filter(s=>s.tot===null).map(s=>pull(s,sig)));
+      const out=[];for(const s of st){while(out.length<rows){if(!s.buf.length){if(s.n>=s.tot)break;await pull(s,sig);continue}
+        const d=s.buf.shift();if(!seen.has(d.id)){seen.add(d.id);out.push(d)}}if(out.length>=rows)break}
+      return out}}}
 
 /* ---------- Penyimpanan ---------- */
 let db=null;const docs=new Map();
@@ -137,79 +163,130 @@ function changed(){idx=null;$('cnt').textContent=nf(docs.size)}
 
 /* ---------- Indeks terbalik + BM25 ---------- */
 let idx=null;
-const tok=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'').match(/[\p{L}\p{N}]+/gu)||[];
+const tok=s=>s.toLowerCase().normalize('NFKD').replace(/\p{M}|['’‘`ʼʿʾ]/gu,'').match(/[\p{L}\p{N}]+/gu)||[];
 function build(){
   const P=new Map(),L=new Map();let sum=0;
   for(const d of docs.values()){const w=new Map();let n=0;
-    for(const[k,b]of[['t',4],['c',3],['s',2],['d',1],['y',1]])for(const x of tok(d[k])){w.set(x,(w.get(x)||0)+b);n++}
+    for(const[k,b]of[['t',6],['c',3],['s',2],['d',1],['y',1]])for(const x of tok(d[k])){w.set(x,(w.get(x)||0)+b);n++}
     L.set(d.id,n);sum+=n;
     for(const[x,f]of w){let m=P.get(x);if(!m)P.set(x,m=new Map());m.set(d.id,f)}}
-  idx={P,L,avg:sum/(docs.size||1)||1,V:[...P.keys()].sort()}}
+  const V=[...P.keys()].sort(),F=new Map();
+  V.forEach(v=>{const k=fold(v),a=F.get(k);a?a.push(v):F.set(k,[v])});
+  idx={P,L,avg:sum/(docs.size||1)||1,V,F}}
+/* Menyamakan ejaan: sy/sh -> s, dz -> z, th -> t, q -> k, huruf ganda -> tunggal */
+const fold=w=>w.replace(/sy|sh|ts/g,'s').replace(/dz|dh|dl/g,x=>x==='dz'?'z':'d').replace(/th/g,'t').replace(/gh/g,'g').replace(/kh/g,'h').replace(/q/g,'k').replace(/oe/g,'u').replace(/(.)\1+/g,'$1');
+function dist(a,b,max){ // jarak edit, termasuk huruf tertukar
+  if(Math.abs(a.length-b.length)>max)return 9;let p2=[],p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++){const c=[i];let lo=i;for(let j=1;j<=b.length;j++){const x=a[i-1]===b[j-1]?0:1;c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+x);
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],p2[j-2]+1);lo=Math.min(lo,c[j])}if(lo>max)return 9;p2=p;p=c}
+  return p[b.length]}
+function terms(w){ // kata di indeks yang dianggap cocok, beserta bobotnya
+  const{V,F}=idx,m=new Map(),add=(v,s)=>{if(s>(m.get(v)||0))m.set(v,s)};
+  let lo=0,hi=V.length;while(lo<hi){const k=lo+hi>>1;V[k]<w?lo=k+1:hi=k}
+  for(;lo<V.length&&V[lo].startsWith(w);lo++)add(V[lo],V[lo]===w?1:.5);
+  for(const v of VM.get(w)||[])if(idx.P.has(v))add(v,.95);
+  const f=fold(w);if(w.length>3)for(const v of F.get(f)||[])add(v,.8);
+  if(w.length>3)for(const v of V)if(v.length>w.length&&v.includes(w))add(v,.35);
+  if(!m.size&&w.length>4&&!/\d/.test(w)){const mx=w.length>7?2:1;for(const[k,a]of F)if(k[0]===f[0]&&dist(f,k,mx)<=mx)a.forEach(v=>add(v,.3))}
+  return m}
+let hit=new Set();
 function local(q){
-  const ws=[...new Set(tok(q))];
+  const ws=[...new Set(tok(q))];hit=new Set();
   if(!ws.length)return[...docs.values()].sort((a,b)=>b.n-a.n);
   if(!idx)build();
-  const{P,L,avg,V}=idx,N=docs.size;let tot=null;
+  const{P,L,avg}=idx,N=docs.size;let tot=null;
   for(const w of ws){const sc=new Map();
-    let lo=0,hi=V.length;while(lo<hi){const m=lo+hi>>1;V[m]<w?lo=m+1:hi=m}
-    for(;lo<V.length&&V[lo].startsWith(w);lo++){const p=P.get(V[lo]),idf=Math.log(1+(N-p.size+.5)/(p.size+.5)),e=V[lo]===w?1:.5;
+    for(const[v,e]of terms(w)){hit.add(v);const p=P.get(v),idf=Math.log(1+(N-p.size+.5)/(p.size+.5));
       for(const[id,f]of p){const s=e*idf*f*2.2/(f+1.2*(.25+.75*L.get(id)/avg));if(s>(sc.get(id)||0))sc.set(id,s)}}
     if(!tot)tot=sc;else for(const id of[...tot.keys()])sc.has(id)?tot.set(id,tot.get(id)+sc.get(id)):tot.delete(id)}
   return[...tot].sort((a,b)=>b[1]-a[1]).map(x=>docs.get(x[0]))}
 
 /* ---------- Tampilan ---------- */
 const seen=new Map();
-function hl(s,ws){let h=esc(s);if(!ws?.length)return h;
-  return String(s).split(/([\p{L}\p{N}]+)/u).map(x=>ws.some(w=>tok(x)[0]?.startsWith(w))?'<mark>'+esc(x)+'</mark>':esc(x)).join('')}
+function hl(s,ws){let h=esc(s);if(!ws?.size)return h;
+  return String(s).split(/([\p{L}\p{N}]+)/u).map(x=>ws.has(tok(x)[0])?'<mark>'+esc(x)+'</mark>':esc(x)).join('')}
 function card(d,ws){seen.set(d.id,d);const has=docs.has(d.id);
-  return`<article class="it"><img loading="lazy" alt="" src="${API}services/img/${encodeURIComponent(d.id)}"><div><h3>${hl(d.t,ws)}</h3><div class="m">${[esc(d.c),esc(d.y),JN[d.m]||esc(d.m),`<span class="n">${nf(d.n)}</span> unduhan`].filter(Boolean).join(' · ')}</div>${d.d?`<div class="d">${hl(d.d,ws)}</div>`:''}<div class="a"><button data-o="${esc(d.id)}">Lihat file</button><button data-s="${esc(d.id)}">${has?'Hapus dari indeks':'Simpan'}</button></div></div></article>`}
+  return`<article class="it"><img loading="lazy" alt="" src="${API}services/img/${encodeURIComponent(d.id)}"><div><h3>${hl(d.t,ws)}</h3><div class="m">${[esc(d.c),esc(d.y),JN[d.m]||esc(d.m),`<span class="n">${nf(d.n)}</span> unduhan`].filter(Boolean).join(' · ')}</div><div>${(d.f||[]).map(x=>`<span class="b">${esc(x)}</span>`).join('')}${d.z?`<span class="b">total ${size(d.z)}</span>`:''}</div>${d.d&&d.d.toLowerCase()!==d.t.toLowerCase()?`<div class="d">${hl(d.d,ws)}</div>`:''}<div class="a"><button data-o="${esc(d.id)}">${d.m==='audio'||d.m==='etree'?'Dengarkan':d.m==='texts'?'Baca / unduh':d.m==='movies'?'Tonton':'Lihat file'}</button><button data-s="${esc(d.id)}">${has?'Hapus dari indeks':'Simpan'}</button></div></div></article>`}
 const stat=(el,t,e)=>{$(el).textContent=t;$(el).className='st'+(e?' e':'')};
 let cur=null,seq=0,job=null;
+function filters(){const n=[$('mt').value,$('lg').value,$('y1').value,$('y2').value,$('so').value].filter(Boolean).length;$('fb').textContent=n?`Filter (${n})`:'Filter';return $('lg').value||$('y1').value||$('y2').value}
+const fold2=(btn,box,open)=>{$(box).hidden=!open;$(btn).setAttribute('aria-expanded',open)};
 async function run(reset){
-  if(reset){const q=buildQ();if(!q){stat('sA','Isi kata kunci dulu.',1);return}
-    cur={q,so:$('so').value,page:0,total:0,shown:new Set()};$('rA').innerHTML='';if(!job)$('ib').hidden=true}
+  if(reset){const q=buildQ();$('wn').hidden=!filters();if(!q){stat('sA','Isi kata kunci dulu.',1);return}
+    cur={q,so:$('so').value,it:cursor(q,$('so').value,30),any:false};$('rA').innerHTML='';if(!job){fold2('ibb','ib',false);$('ibb').hidden=true}}
   const my=++seq,c=cur;$('more').disabled=true;if(reset)$('more').hidden=true;stat('sA','Mencari…');
-  try{const r=await search(c.q,c.so,c.page+1,30);if(my!==seq)return;
-    c.page++;c.total=r.total;const nw=r.docs.filter(d=>!c.shown.has(d.id));nw.forEach(d=>c.shown.add(d.id));
-    $('rA').insertAdjacentHTML('beforeend',nw.map(d=>card(d)).join(''));
-    stat('sA',r.total?`${nf(r.total)} hasil ditemukan`:'Tidak ada hasil. Coba kata lain atau kurangi filter.');
-    $('ib').hidden=!r.total&&!job;$('more').hidden=!r.docs.length||c.page*30>=Math.min(r.total,9990)}
-  catch(e){if(my===seq){stat('sA',e.message,1);if(e.net)$('sA').insertAdjacentHTML('beforeend',` <a href="${API}" target="_blank" rel="noopener">Uji buka archive.org</a>. Kalau situsnya juga tidak terbuka, jaringan Anda yang memblokirnya. Kalau terbuka, buka file ini langsung di Chrome.`);$('more').hidden=!c.page}}
+  try{const l=await c.it.next();if(my!==seq)return;c.any=true;const n=c.total=c.it.total;
+    $('rA').insertAdjacentHTML('beforeend',l.map(d=>card(d)).join(''));
+    stat('sA',n?`${nf(n)} hasil ditemukan`:'Tidak ada hasil. Coba kata lain atau kurangi filter.');
+    if(!job)$('ibb').hidden=!n;$('more').hidden=c.it.done}
+  catch(e){if(my===seq){stat('sA',e.message,1);if(e.net)$('sA').insertAdjacentHTML('beforeend',` <a href="${API}" target="_blank" rel="noopener">Uji buka archive.org</a>. Kalau situsnya juga tidak terbuka, jaringan Anda yang memblokirnya. Kalau terbuka, buka aplikasi ini langsung di Chrome.`);$('more').hidden=!c.any}}
   finally{if(my===seq)$('more').disabled=false}}
 async function crawl(){
   if(job){job.abort();return}
-  if(!cur)return;const c=cur,ac=job=new AbortController(),max=Math.min(+$('mx').value,c.total);let n=0,add=0;
+  if(!cur?.total)return;const c=cur,ac=job=new AbortController(),max=Math.min(+$('mx').value,c.total),it=cursor(c.q,c.so,100);let n=0,add=0;
   $('go').textContent='Berhenti';$('pg').hidden=false;$('pb').value=0;$('pt').textContent='Mulai mengindeks…';
-  try{for(let p=1;n<max;p++){
-      const r=await search(c.q,c.so,p,100,ac.signal);if(!r.docs.length)break;
-      const part=r.docs.slice(0,max-n);add+=part.filter(d=>!docs.has(d.id)).length;await save(part);n+=part.length;
+  try{while(n<max){
+      const l=(await it.next(ac.signal)).slice(0,max-n);if(!l.length)break;
+      add+=l.filter(d=>!docs.has(d.id)).length;await save(l);n+=l.length;
       $('pb').value=n/max;$('pt').textContent=`${nf(n)} dari ${nf(max)} item`;
       if(n<max)await wait(700);if(ac.signal.aborted)throw Error()}
-    $('pt').textContent=`Selesai. ${nf(add)} item baru masuk indeks.`}
+    $('pb').value=1;$('pt').textContent=`Selesai. ${nf(add)} item baru masuk indeks.`}
   catch(e){$('pt').textContent=(ac.signal.aborted?'Dihentikan.':e.message)+` ${nf(add)} item baru sudah tersimpan.`}
   finally{job=null;$('go').textContent='Indeks'}}
 let lim=30;
 function showB(keep){if(!keep)lim=30;const q=$('lq').value,t=performance.now(),r=local(q),ms=performance.now()-t;
-  $('rB').innerHTML=r.slice(0,lim).map(d=>card(d,tok(q))).join('');$('moreB').hidden=r.length<=lim;
+  $('rB').innerHTML=r.slice(0,lim).map(d=>card(d,hit)).join('');$('moreB').hidden=r.length<=lim;
   stat('sB',!docs.size?'Indeks masih kosong. Cari sesuatu di tab Cari online, lalu ketuk Indeks.':q.trim()?`${nf(r.length)} hasil dalam ${nf(Math.round(ms))} ms`:`${nf(docs.size)} item tersimpan`)}
 function tab(b){$('tA').setAttribute('aria-selected',!b);$('tB').setAttribute('aria-selected',b);$('pA').hidden=b;$('pB').hidden=!b;if(b)showB()}
 const size=b=>{b=+b;if(!b)return'';const u=['B','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b/=1024;i++}return b.toLocaleString('id-ID',{maximumFractionDigits:1})+' '+u[i]};
-let dseq=0;
+let dseq=0,back=null;
+function openD(){back=document.activeElement;$('bd').hidden=$('dl').hidden=false;$('dl').scrollTop=0;document.body.style.overflow='hidden';for(const x of document.querySelectorAll('header,main'))x.inert=true;
+  if(!history.state?.fa)history.pushState({fa:1},'');$('dx').focus()}
+function shut(){if($('dl').hidden)return;dseq++;$('bd').hidden=$('dl').hidden=true;$('dc').innerHTML='';document.body.style.overflow='';for(const x of document.querySelectorAll('header,main'))x.inert=false;back?.focus?.()}
+const closeD=()=>{if($('dl').hidden)return;history.state?.fa?history.back():shut()};
+addEventListener('popstate',shut);if(history.state?.fa)history.replaceState(null,'');
+const dur=s=>{s=String(s||'');if(s.includes(':'))return s;s=Math.round(+s);if(!s)return'';const h=s/3600|0,m=(s%3600)/60|0,d=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${d}`:`${m}:${d}`};
+function tracks(id,fs){ // satu berkas per rekaman, utamakan MP3
+  const g=new Map(),rk=f=>/mp3/i.test(f.format)?(/64kb/i.test(f.format)?1:0):/ogg/i.test(f.format)?2:/m4a|aac|mpeg-4 audio/i.test(f.format)?3:/flac/i.test(f.format)?4:/wave?$/i.test(f.format)?5:9;
+  for(const f of fs){const k=rk(f);if(k>8)continue;const key=(f.source==='derivative'&&f.original||f.name).replace(/\.[^.]+$/,'');const o=g.get(key);if(!o||k<o.k)g.set(key,{k,f,t:f.title||o?.t||key.split('/').pop().replace(/_/g,' '),l:f.length||o?.l})}
+  const r=[...g].sort((a,b)=>a[0].localeCompare(b[0],'id',{numeric:true})),dup=new Set(r.map(x=>x[1].t)).size<r.length; // judul kembar: pakai nama file
+  return r.map(([k,x])=>({u:furl(id,x.f.name),t:dup?k.split('/').pop().replace(/_/g,' '):x.t,l:dur(x.l)}))}
+const furl=(id,n)=>`${API}download/${encodeURIComponent(id)}/${n.split('/').map(encodeURIComponent).join('/')}`;
+let pl={id:'',l:[],i:0,who:''},shown=null;
+function play(i){const t=pl.l[i];if(!t)return;pl.i=i;$('pl').hidden=false;$('au').src=t.u;$('au').play().catch(()=>{});$('pn').textContent=t.t;$('pp').disabled=!i;$('pf').disabled=i>=pl.l.length-1;
+  document.body.classList.add('playing');document.body.style.setProperty('--ph',$('pl').offsetHeight+'px');mark();
+  if('mediaSession'in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:t.t,artist:pl.who,artwork:[{src:API+'services/img/'+encodeURIComponent(pl.id)}]});
+    navigator.mediaSession.setActionHandler('previoustrack',()=>play(pl.i-1));navigator.mediaSession.setActionHandler('nexttrack',()=>play(pl.i+1))}}
+const mark=()=>document.querySelectorAll('#dc [data-t]').forEach(b=>b.setAttribute('aria-current',shown?.id===pl.id&&+b.dataset.t===pl.i&&!$('pl').hidden));
+$('au').onended=()=>play(pl.i+1);$('au').onerror=()=>{if(!$('pl').hidden)$('pn').textContent='Gagal diputar, coba unduh'};
+$('pp').onclick=()=>play(pl.i-1);$('pf').onclick=()=>play(pl.i+1);
+$('px').onclick=()=>{$('pl').hidden=true;$('au').pause();$('au').removeAttribute('src');$('au').load();document.body.classList.remove('playing');mark()};
 async function detail(id){
   const d=seen.get(id)||docs.get(id),my=++dseq,page=API+'details/'+encodeURIComponent(id);
-  const top=`<h2 style="font-size:19px;margin:0 0 6px;overflow-wrap:anywhere">${esc(d.t)}</h2><p class="m">${esc([d.c,d.y,d.l].filter(Boolean).join(' · '))}</p><p style="overflow-wrap:anywhere">${esc(d.d)}</p><p><a href="${page}" target="_blank" rel="noopener">Buka di archive.org</a></p>`;
-  $('dc').innerHTML=top+'<p class="st">Memuat daftar file…</p>';$('dl').showModal();
+  const head=`<h2 style="font-size:19px;margin:0 0 6px;overflow-wrap:anywhere">${esc(d.t)}</h2><p class="m">${esc([d.c,d.y,d.l].filter(Boolean).join(' · '))}</p>`,desc=`<p style="overflow-wrap:anywhere">${esc(d.d)}</p><p><a href="${page}" target="_blank" rel="noopener">Buka di archive.org</a></p>`;
+  $('dc').innerHTML=head+desc+'<p class="st">Memuat daftar file…</p>';openD();
   try{const j=await getJSON(API+'metadata/'+encodeURIComponent(id));if(my!==dseq)return;
     if(!j.metadata)throw Error('Item ini sudah tidak tersedia di archive.org.');
-    const fs=(j.files||[]).filter(f=>f.private!=='true'&&!/^(Metadata|Item Tile|Archive BitTorrent|.*Thumb.*|chOCR|hOCR|Djvu XML|OCR .*|Page Numbers JSON|Scandata|.*JP2 ZIP)$/i.test(f.format||'')&&!/_(meta|files|reviews)\.xml$|\.sqlite$/.test(f.name));
+    const lock=j.metadata['access-restricted-item']==='true';
+    const fs=(j.files||[]).filter(f=>f.private!=='true'&&!/^(Metadata|Item Tile|Archive BitTorrent|.*Thumb.*|chOCR|hOCR|Djvu XML|OCR .*|Page Numbers JSON|.*Metadata JSON|Scandata|.*JP2 ZIP|Abbyy GZ|Columbia Peaks|Essentia .*|Spectrogram|PNG)$/i.test(f.format||'')&&!/_(meta|files|reviews)\.xml$|\.sqlite$/.test(f.name));
     const rk=f=>/pdf/i.test(f.format)?0:/epub/i.test(f.format)?1:f.source==='original'?2:3;fs.sort((a,b)=>rk(a)-rk(b));
-    $('dc').innerHTML=top+`<h3 style="font-size:16px">${nf(fs.length)} file</h3>`+(j.metadata['access-restricted-item']==='true'?'<p class="st e">Item ini dibatasi, jadi sebagian file hanya bisa dipinjam di archive.org.</p>':'')+(fs.slice(0,200).map(f=>`<a class="f" target="_blank" rel="noopener" href="${API}download/${encodeURIComponent(id)}/${f.name.split('/').map(encodeURIComponent).join('/')}"><span>${esc(f.name)}</span><span>${esc(f.format)} <span class="n">${size(f.size)}</span></span></a>`).join('')||'<p>Tidak ada file yang bisa diunduh langsung.</p>')+(fs.length>200?'<p class="m">Hanya 200 file pertama yang ditampilkan.</p>':'')}
-  catch(e){if(my===dseq)$('dc').innerHTML=top+`<p class="st e">${esc(e.message)}</p>`}}
+    const tr=/^(audio|etree)$/.test(d.m)?tracks(id,fs):[];shown={id,l:tr,who:d.c};
+    const em=!lock&&(d.m==='texts'&&fs.some(f=>/pdf/i.test(f.format))?'Baca di sini':d.m==='movies'&&fs.some(f=>/\.(mp4|m4v|ogv|webm)$/i.test(f.name))?'Tonton di sini':'');
+    $('dc').innerHTML=head+(em?`<div id="em" style="margin:12px 0"><button class="p" id="eb">${em}</button></div>`:'')+
+      (tr.length?`<h3 style="font-size:16px;margin-bottom:0">${nf(tr.length)} rekaman</h3><div class="tl">${tr.map((t,i)=>`<button class="t" data-t="${i}"><span>${esc(t.t)}</span><small class="n">${t.l}</small></button>`).join('')}</div>`:'')+desc+
+      (lock?'<p class="st e">Item ini dibatasi, jadi sebagian file hanya bisa dipinjam di archive.org.</p>':'')+
+      `<details${tr.length?'':' open'}><summary style="min-height:44px;display:list-item;padding:10px 0;font-weight:600;cursor:pointer">Unduh: ${nf(fs.length)} file</summary>`+(fs.slice(0,200).map(f=>`<a class="f" target="_blank" rel="noopener" href="${furl(id,f.name)}"><span>${esc(f.name)}</span><span>${esc(f.format)} <span class="n">${size(f.size)}</span></span></a>`).join('')||'<p>Tidak ada file yang bisa diunduh langsung.</p>')+(fs.length>200?'<p class="m">Hanya 200 file pertama yang ditampilkan.</p>':'')+'</details>';
+    if(em)$('eb').onclick=()=>{$('em').innerHTML=`<iframe src="${API}embed/${encodeURIComponent(id)}" title="${esc(d.t)}" allow="fullscreen" allowfullscreen></iframe>`};mark()}
+  catch(e){if(my===dseq)$('dc').innerHTML=head+desc+`<p class="st e">${esc(e.message)}</p>`}}
+$('dc').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){pl={...shown,i:0};play(+b.dataset.t)}});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});$('bd').onclick=closeD;
+$('fb').onclick=()=>fold2('fb','fp',$('fp').hidden);$('ibb').onclick=()=>fold2('ibb','ib',$('ib').hidden);
+$('wb').onclick=()=>{$('lg').value=$('y1').value=$('y2').value='';run(true)};
 $('fm').onsubmit=e=>{e.preventDefault();run(true)};
-for(const i of['mt','lg','so','fr'])$(i).onchange=()=>{if(cur)run(true)};
+for(const i of['mt','lg','so','fr','y1','y2'])$(i).onchange=()=>{filters();if(cur)run(true)};
 $('more').onclick=()=>run(false);$('go').onclick=crawl;$('tA').onclick=()=>tab(false);$('tB').onclick=()=>tab(true);
 let tm;$('lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(showB,150)};
-$('moreB').onclick=()=>{lim+=30;showB(true)};$('dx').onclick=()=>$('dl').close();$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
+$('moreB').onclick=()=>{lim+=30;showB(true)};$('dx').onclick=closeD;
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 document.querySelector('main').addEventListener('click',async e=>{const b=e.target.closest('[data-o],[data-s]');if(!b)return;
   if(b.dataset.o)return detail(b.dataset.o);const id=b.dataset.s;
@@ -217,7 +294,7 @@ document.querySelector('main').addEventListener('click',async e=>{const b=e.targ
 $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify([...docs.values()])],{type:'application/json'}));a.download='findanything-indeks.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async()=>{try{const j=JSON.parse(await $('fi').files[0].text());
-    const l=j.filter(d=>d&&typeof d.id==='string'&&typeof d.t==='string').map(d=>({id:d.id,t:d.t,c:String(d.c||''),y:String(d.y||''),m:String(d.m||''),n:+d.n||0,s:String(d.s||''),l:String(d.l||''),d:String(d.d||'')}));
+    const l=j.filter(d=>d&&typeof d.id==='string'&&typeof d.t==='string').map(d=>({id:d.id,t:d.t,c:String(d.c||''),y:String(d.y||''),m:String(d.m||''),n:+d.n||0,s:String(d.s||''),l:String(d.l||''),d:String(d.d||''),f:arr(d.f).map(String),z:+d.z||0}));
     await save(l);showB();$('sm').textContent=nf(l.length)+' item diimpor.'}catch(e){$('sm').textContent='File cadangan tidak bisa dibaca.'}$('fi').value=''};
 $('cl').onclick=async()=>{if(!docs.size||!confirm(`Hapus ${nf(docs.size)} item dari indeks? Tindakan ini tidak bisa dibatalkan.`))return;await tx('readwrite',s=>{s.clear()});docs.clear();changed();showB()};
 (async()=>{try{db=await openDB();for(const d of await tx('readonly',s=>s.getAll())||[])docs.set(d.id,d);navigator.storage?.persist?.()}

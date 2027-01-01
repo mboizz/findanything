@@ -10,15 +10,17 @@ Pencari dan pengindeks koleksi [archive.org](https://archive.org). Seluruh aplik
 
 - Mencari buku, audio, video, software, dan gambar, dengan filter jenis, bahasa, dan tahun
 - Menyimpan 100 sampai 5.000 hasil teratas ke indeks di perangkat
-- Mencari di indeks secara offline, termasuk dengan potongan awal kata
-- Menampilkan daftar file setiap item beserta tautan unduhnya
+- Mendahulukan hasil yang cocok di judul
+- Mencari di indeks secara offline, dengan toleransi ejaan (sholat/shalat), potongan kata, dan salah ketik
+- Membaca buku, menonton video, dan mendengarkan audio langsung di aplikasi
+- Menampilkan format dan ukuran item, daftar file, dan tautan unduhnya
 - Mengekspor dan mengimpor indeks sebagai cadangan
 
 ## Cara pakai
 
 1. Buka aplikasinya di Chrome.
 2. Ketik kata kunci, atur filter, lalu ketuk **Cari**.
-3. Ketuk **Indeks** untuk menyimpan hasilnya, lalu cari lagi kapan saja di tab **Indeks saya**.
+3. Ketuk **Simpan hasil ke indeks**, pilih jumlahnya, lalu ketuk **Indeks**. Setelah itu, cari lagi kapan saja di tab **Indeks saya**.
 
 Untuk memasangnya di HP, buka menu Chrome, lalu pilih **Tambahkan ke layar utama**.
 
@@ -26,6 +28,7 @@ Untuk memasangnya di HP, buka menu Chrome, lalu pilih **Tambahkan ke layar utama
 
 - Yang diindeks hanya judul, penulis, topik, tahun, dan deskripsi, bukan isi buku.
 - Indeks hanya berisi hasil yang Anda simpan, bukan seluruh archive.org.
+- Data bahasa dan tahun di archive.org sering kosong atau salah, jadi filter itu bisa menyembunyikan hasil yang benar.
 - Koleksi pinjaman tetap mengikuti aturan archive.org.
 - Indeks tersimpan di browser. Menghapus data situs akan menghapus indeks, jadi buat cadangan lewat **Ekspor cadangan**.
 
